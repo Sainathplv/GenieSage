@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from controllers import accounts, entries
+from controllers import accounts, entries, access
 from database import initialize_database
 
 @asynccontextmanager
@@ -26,3 +26,4 @@ def health():
 
 app.include_router(accounts.router)
 app.include_router(entries.router)
+app.include_router(access.router)

@@ -8,7 +8,7 @@ def token_digest(token):
 
 def session_user(db, token):
     return db.execute(
-        "SELECT uid FROM sessions WHERE token=%s AND expires>%s",
+        "SELECT uid FROM sessions WHERE token=%s AND expires>%s AND NOT admin_login",
         (token_digest(token), time.time()),
     ).fetchone()
 
@@ -50,3 +50,21 @@ def google_user(db, subject, link_uid):
     name = "journal-" + secrets.token_hex(12)
     return db.execute("INSERT INTO users(name,google_subject) VALUES(%s,%s) RETURNING id,name",
                       (name, subject)).fetchone()
+
+
+def admin_profile(db, token):
+    return db.execute("""
+        SELECT u.id, u.name, u.role FROM sessions s JOIN users u ON u.id=s.uid
+        WHERE s.token=%s AND s.expires>%s AND s.admin_login
+        AND u.role IN ('admin', 'super_admin')
+    """, (token_digest(token), time.time())).fetchone()
+
+
+def consume_recovery(db, name, code, salt, password_digest):
+    row = db.execute("""
+        UPDATE users SET salt=%s, digest=%s, recovery_digest=NULL
+        WHERE name=%s AND recovery_digest=%s RETURNING id
+    """, (salt, password_digest, name, token_digest(code))).fetchone()
+    if row:
+        db.execute("DELETE FROM sessions WHERE uid=%s", (row["id"],))
+    return bool(row)

@@ -72,3 +72,8 @@ Controllers in backend/controllers/ handle HTTP routes. Models in backend/models
 Choose **Create an account** on the welcome screen to register a username and password (12 or more characters). The backend stores a salted password hash. Existing users can sign in, open **Link Google account**, and choose their Google identity to keep their journal.
 
 For Google sign-in, create a Google OAuth client of type Web application. Add the exact frontend origins (for example the Netlify production origin and http://localhost:8080 for Compose) as authorized JavaScript origins. Set GOOGLE_CLIENT_ID on the FastAPI service and redeploy it. Local Compose must pass GOOGLE_CLIENT_ID to the backend. Google sign-in creates a private journal on first use; the verified Google subject identifies returning users. Sign-in requests no Gmail access. Password recovery is a separate feature.
+
+## Password recovery and staff access
+Password users can open **Set up password recovery** in their journal, confirm their current password, and save the single-use recovery code privately. Generating another code replaces the first. **Forgot password?** accepts the username, saved code and new password. Resetting revokes active sessions. Set up recovery before losing access. Google-only accounts use Google recovery.
+
+From the trusted backend environment, verify the owner of the existing password account and run `python promote_admin.py 1 sainathadmin` from backend/ (or /app in the running backend container). This requires DATABASE_URL and invalidates that user's existing sessions. Open /admin on the frontend to sign in. Only a super-admin can create additional staff accounts, which receive the admin role. Customer signup always creates a customer.
