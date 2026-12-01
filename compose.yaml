@@ -6,21 +6,4 @@ services:
   backend:
     build: ./backend
     environment:
-      DATABASE_URL: postgresql://daybook:${DB_PASSWORD:?Set DB_PASSWORD in .env}@db/daybook
-    depends_on:
-      db:
-        condition: service_healthy
-  db:
-    image: postgres:17-alpine
-    environment:
-      POSTGRES_USER: daybook
-      POSTGRES_DB: daybook
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
-    volumes: [daybook_data:/var/lib/postgresql/data]
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U daybook -d daybook"]
-      interval: 3s
-      timeout: 3s
-      retries: 20
-volumes:
-  daybook_data:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in the root .env file}
