@@ -37,3 +37,8 @@ schema_migrations records completed files. A transaction and advisory lock prote
 Future-module tables cover dashboard preferences, goals, connection consent and sync cursors, imported record identities, health measurements, purchases, reminders, investment activity, watchlists, news interests and saved articles. Learning, food, protein, sleep and expense logs continue to use entries. Daily and weekly totals are computed from the logs. These migrations provision storage; connector jobs and future-module API routes are separate release work.
 
 Controllers in backend/controllers/ handle HTTP routes. Models in backend/models/ own persistence queries. React provides the views. Add numbered SQL files in backend/migrations/ for table creation and changes.
+
+## Sign-in methods
+Choose **Create an account** on the welcome screen to register a username and password (12 or more characters). The backend stores a salted password hash. Existing users can sign in, open **Link Google account**, and choose their Google identity to keep their journal.
+
+For Google sign-in, create a Google OAuth client of type Web application. Add the exact frontend origins (for example the Netlify production origin and http://localhost:8080 for Compose) as authorized JavaScript origins. Set GOOGLE_CLIENT_ID on the FastAPI service and redeploy it. Local Compose must pass GOOGLE_CLIENT_ID to the backend. Google sign-in creates a private journal on first use; the verified Google subject identifies returning users. Sign-in requests no Gmail access. Password recovery is a separate feature.

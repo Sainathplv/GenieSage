@@ -32,3 +32,21 @@ def end_session(db, token):
 
 def profile(db, uid):
     return db.execute("SELECT name FROM users WHERE id=%s", (uid,)).fetchone()
+
+
+def google_user(db, subject, link_uid):
+    if link_uid is not None:
+        return db.execute("""
+            UPDATE users SET google_subject=%s
+            WHERE id=%s AND (google_subject IS NULL OR google_subject=%s)
+            RETURNING id, name
+        """, (subject, link_uid, subject)).fetchone()
+    # Serialize simultaneous first sign-ins for the same Google identity.
+    db.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (subject,))
+    user = db.execute("SELECT id, name FROM users WHERE google_subject=%s", (subject,)).fetchone()
+    if user:
+        return user
+    import secrets
+    name = "journal-" + secrets.token_hex(12)
+    return db.execute("INSERT INTO users(name,google_subject) VALUES(%s,%s) RETURNING id,name",
+                      (name, subject)).fetchone()
