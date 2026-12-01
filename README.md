@@ -13,6 +13,36 @@ docker compose up --build
 
 Open http://localhost:8080. FastAPI initializes its tables on startup, so use a development database whose role can create tables and indexes. Compose runs the frontend and API locally and connects the API to the supplied PostgreSQL database.
 
+## Local development in two terminals
+Use Python 3.10 or newer, Node.js supported by Vite, and a PostgreSQL 15+ development database. Create a root `.env` as described above; the backend applies migrations to that database on startup.
+
+From the repository root, set up the Python environment (if you already have `.venv311`, reuse it):
+
+```sh
+python3.11 -m venv .venv311
+.venv311/bin/python -m pip install -r backend/requirements.txt
+npm --prefix frontend ci
+```
+
+In the first terminal, from the repository root, load your trusted `.env` and start the API:
+
+```sh
+set -a
+source .env
+set +a
+cd backend
+../.venv311/bin/python -m uvicorn app:app --reload --host 127.0.0.1 --port 8000
+```
+
+In a second terminal, from the repository root, start the frontend:
+
+```sh
+cd frontend
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Open http://127.0.0.1:5173 and check http://127.0.0.1:5173/api/health for `{"status":"ok"}`. Vite proxies `/api` requests to `http://127.0.0.1:8000`, so browser requests are same-origin and no CORS configuration is needed. Stop each server with Ctrl+C. For Google sign-in, add `http://127.0.0.1:5173` to the OAuth client's authorized JavaScript origins.
+
 ## Deploy FastAPI and React
 1. Create a Render Blueprint from this repository. Select the branch containing this configuration (currently feature/daybook-foundation). The root render.yaml defines a Docker web service for backend/. When prompted, set DATABASE_URL to the full Netlify PostgreSQL URL, including its SSL options. HTTPS_ONLY is already enabled for hosted sessions.
 2. Copy the actual HTTPS origin assigned to the service. Visit its /health endpoint and confirm it returns {"status":"ok"}. The API initializes its schema before it starts serving requests.
