@@ -3,25 +3,20 @@ import hmac
 import os
 import secrets
 import psycopg
-from psycopg.rows import dict_row
+from database import database, initialize_database
+from models import Credentials, Entry, SavedEntry
 from contextlib import asynccontextmanager
 from datetime import date
-from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from datetime import timedelta
-from pydantic import BaseModel, Field
 from fastapi import Response
 import time
 
-def database():
-    return psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row)
-
 @asynccontextmanager
 async def lifespan(app):
-    with database() as db:
-        db.execute(Path(__file__).with_name("schema.sql").read_text())
+    initialize_database()
     yield
 
 app = FastAPI(title="Daybook", lifespan=lifespan)
@@ -38,16 +33,6 @@ async def private_responses(request, call_next):
 def health():
     return {"status": "ok"}
 
-
-class Credentials(BaseModel):
-    name: str = Field(min_length=3, max_length=80)
-    password: str = Field(min_length=12, max_length=128)
-
-class Entry(BaseModel):
-    day: date
-    kind: Literal["Study minutes", "Meal kcal", "Sleep minutes", "Expense cents", "Protein grams"]
-    note: str = Field(min_length=1, max_length=240)
-    amount: int = Field(gt=0, le=100000000)
 
 def digest(password, salt):
     return hashlib.scrypt(password.encode(), salt=salt, n=16384, r=8, p=1)
@@ -88,7 +73,7 @@ def logout(request: Request, response: Response):
     response.delete_cookie("session")
     return {"ok": True}
 
-@app.get("/entries")
+@app.get("/entries", response_model=list[SavedEntry])
 def entries(day: date, request: Request):
     with database() as db:
         return [dict(r) for r in db.execute("SELECT id,day,kind,note,amount FROM entries WHERE owner=%s AND day=%s ORDER BY id DESC",

@@ -28,3 +28,10 @@ Any Python container host with a public HTTPS origin can serve the included back
 
 ## Scope
 Account registration, login/logout, dated entries, daily totals, seven-day charts, and entry deletion. This version starts with a fresh PostgreSQL database. The earlier SQLite pilot remains a separate project. Managed login, recovery, goals, health provider sync, and public deployment are future releases.
+
+## Database lifecycle
+FastAPI applies backend/schema.sql (the original baseline) and then the ordered SQL files in backend/migrations/ before accepting requests. The same operation can be run explicitly with `python database.py` from backend/ with DATABASE_URL set. Use PostgreSQL 15 or newer. The database and login must already exist, and the role must be able to create and alter objects in the application schema.
+
+schema_migrations records completed files. A transaction and advisory lock protect concurrent starts and partial failures. Preserve applied files and add a new numbered migration for each change. Existing accounts, sessions and journal entries are adopted in place. Pydantic request and response shapes for current tracker operations live in backend/models.py.
+
+Future-module tables cover dashboard preferences, goals, connection consent and sync cursors, imported record identities, health measurements, purchases, reminders, investment activity, watchlists, news interests and saved articles. Learning, food, protein, sleep and expense logs continue to use entries. Daily and weekly totals are computed from the logs. These migrations provision storage; connector jobs and future-module API routes are separate release work.
