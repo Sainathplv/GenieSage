@@ -6,4 +6,4 @@ const api = new URL(value);
 if (api.protocol !== 'https:' || ![api.origin, api.origin + '/'].includes(value)) {
   throw new Error('API_ORIGIN requires an HTTPS origin without credentials, path, query or fragment.');
 }
-writeFileSync('dist/_redirects', `/api/*  ${api.origin}/:splat  200!\n`);
+writeFileSync('dist/_redirects', `/api/*  ${api.origin}/:splat  200!\n/admin  /index.html  200\n/admin/  /index.html  200\n`);
