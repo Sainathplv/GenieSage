@@ -1,6 +1,6 @@
 [build]
   base = "frontend"
-  command = "npm run build"
+  command = "npm run build && node netlify-proxy.mjs"
   publish = "dist"
 
 [build.environment]

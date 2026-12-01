@@ -26,6 +26,19 @@ async def lifespan(app):
 
 app = FastAPI(title="Daybook", lifespan=lifespan)
 
+
+@app.middleware("http")
+async def private_responses(request, call_next):
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
 class Credentials(BaseModel):
     name: str = Field(min_length=3, max_length=80)
     password: str = Field(min_length=12, max_length=128)
