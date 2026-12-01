@@ -10,9 +10,9 @@ def database():
 
 
 def initialize_database():
-    root = Path(__file__).resolve().parent
+    root = Path(__file__).resolve().parent / "migrations"
     # The original schema is the immutable baseline for existing installations.
-    scripts = [root / "schema.sql", *sorted((root / "migrations").glob("*.sql"))]
+    scripts = [root / "schema.sql", *sorted(root.glob("[0-9]*.sql"))]
     with database() as db:
         # Serialize startup across replicas, releasing the lock at commit or rollback.
         db.execute("SELECT pg_advisory_xact_lock(419703283)")
