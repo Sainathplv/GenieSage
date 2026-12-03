@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: geniesage-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: HTTPS_ONLY
+        value: "1"
